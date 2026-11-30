@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Fhemigo — Guia do Tasy | Assistente virtual de suporte e manuais operacionais da FHEMIG."
+    />
+    <title>Fhemigo | Guia do Tasy</title>
+    <link rel="icon" type="image/png" href="/fhemigo.png" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('tasy-assistant:theme');
+          if (stored !== 'light') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (_) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

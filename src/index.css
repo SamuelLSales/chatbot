@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-primary: #2563eb;
+  --brand-primary-hover: #1d4ed8;
+  --brand-primary-soft: #eaf1ff;
+  --brand-accent: #2b9a9e;
+  --brand-on-primary: #ffffff;
+}
+
+.dark {
+  --brand-primary: #93b4f5;
+  --brand-primary-hover: #a9c4f8;
+  --brand-primary-soft: rgba(147, 180, 245, 0.14);
+  --brand-accent: #38b2ac;
+  --brand-on-primary: #151821;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: #f6f8fc;
+  color: #111827;
+  font-family:
+    'Inter',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+.dark body {
+  background-color: #151821;
+  color: #f3f5f9;
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}
+
+/* Animações do mascote Fhemigo */
+@keyframes fhemigoFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.4deg);
+  }
+}
+
+@keyframes fhemigoShadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scaleX(0.8);
+    opacity: 0.18;
+  }
+}
+
+@keyframes fhemigoThink {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg) scale(1.04);
+  }
+}
+
+@keyframes pulseDot {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.75);
+    opacity: 0.35;
+  }
+  40% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.animate-fhemigo-float {
+  animation: fhemigoFloat 3.6s ease-in-out infinite;
+}
+
+.animate-fhemigo-shadow {
+  animation: fhemigoShadow 3.6s ease-in-out infinite;
+}
+
+.animate-fhemigo-think {
+  animation: fhemigoThink 1.4s ease-in-out infinite;
+}
+
+.animate-pulse-dot {
+  animation: pulseDot 1.3s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fhemigo-float,
+  .animate-fhemigo-shadow,
+  .animate-fhemigo-think {
+    animation: none;
+  }
+}
