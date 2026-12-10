@@ -6,12 +6,16 @@ import { ASSISTANT_CONFIG } from '../config/assistant';
 interface ChatInputProps {
   onSend: (message: string) => void;
   isLoading: boolean;
+  isUnitSelected: boolean;
+  onRequireUnit?: () => void;
   variant?: 'hero' | 'docked';
 }
 
 export function ChatInput({
   onSend,
   isLoading,
+  isUnitSelected,
+  onRequireUnit,
   variant = 'docked',
 }: ChatInputProps) {
   const [value, setValue] = useState('');
@@ -27,6 +31,10 @@ export function ChatInput({
   const submitCurrentValue = () => {
     const trimmed = value.trim();
     if (!trimmed || isLoading) return;
+    if (!isUnitSelected) {
+      onRequireUnit?.();
+      return;
+    }
     onSend(trimmed);
     setValue('');
   };
@@ -43,7 +51,7 @@ export function ChatInput({
     }
   };
 
-  const canSend = value.trim().length > 0 && !isLoading;
+  const canSend = value.trim().length > 0 && !isLoading && isUnitSelected;
 
   const formContent = (
     <form
@@ -57,7 +65,11 @@ export function ChatInput({
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={handleKeyDown}
         disabled={isLoading}
-        placeholder={ASSISTANT_CONFIG.inputPlaceholder}
+        placeholder={
+          isUnitSelected
+            ? ASSISTANT_CONFIG.inputPlaceholder
+            : 'Selecione uma unidade acima para enviar sua dúvida...'
+        }
         aria-label="Mensagem para o assistente"
         className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-[0.94rem] dark:text-slate-100 dark:placeholder:text-slate-400/75"
       />
@@ -66,7 +78,11 @@ export function ChatInput({
         type="submit"
         disabled={!canSend}
         aria-label="Enviar mensagem"
-        title="Enviar mensagem (Enter)"
+        title={
+          isUnitSelected
+            ? 'Enviar mensagem (Enter)'
+            : 'Selecione uma Unidade Hospitalar primeiro'
+        }
         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 dark:focus-visible:ring-offset-[#1e2330]"
         style={{
           backgroundColor: 'var(--brand-primary)',

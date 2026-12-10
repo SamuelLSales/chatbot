@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ASSISTANT_CONFIG } from '../config/assistant';
 import { sendChatMessage } from '../services/chatApi';
-import type { ChatMessage } from '../types/chat';
+import type { ChatContextFilter, ChatMessage } from '../types/chat';
 
 function generateId(prefix = 'id'): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -46,7 +46,7 @@ function loadStoredMessages(sessionId: string): ChatMessage[] {
   }
 }
 
-export function useChatSession() {
+export function useChatSession(context: ChatContextFilter) {
   const [sessionId, setSessionId] = useState<string>(getOrCreateSessionId);
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
     loadStoredMessages(sessionId),
@@ -75,7 +75,7 @@ export function useChatSession() {
 
   const executeRequest = useCallback(
     async (promptText: string, replaceErrorMessageId?: string) => {
-      if (inFlightRef.current) return;
+      if (inFlightRef.current || !context.unidade) return;
 
       inFlightRef.current = true;
       setIsLoading(true);
@@ -87,6 +87,7 @@ export function useChatSession() {
         const reply = await sendChatMessage(
           sessionId,
           promptText,
+          context,
           controller.signal,
         );
 
@@ -139,13 +140,13 @@ export function useChatSession() {
         setIsLoading(false);
       }
     },
-    [sessionId],
+    [sessionId, context],
   );
 
   const sendMessage = useCallback(
     async (rawText: string) => {
       const trimmed = rawText.trim();
-      if (!trimmed || inFlightRef.current) return;
+      if (!trimmed || inFlightRef.current || !context.unidade) return;
 
       const userMessage: ChatMessage = {
         id: generateId('msg'),
@@ -158,7 +159,7 @@ export function useChatSession() {
       setMessages((prev) => [...prev, userMessage]);
       await executeRequest(trimmed);
     },
-    [executeRequest],
+    [executeRequest, context.unidade],
   );
 
   const retryMessage = useCallback(

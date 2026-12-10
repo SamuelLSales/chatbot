@@ -40,6 +40,8 @@ export interface AssistantConfig {
     sessionId: string;
     messages: string;
     theme: string;
+    unit: string;
+    sector: string;
   };
   theme: AssistantThemeConfig;
   suggestedQuestions: SuggestedQuestion[];
@@ -67,6 +69,8 @@ export const ASSISTANT_CONFIG: AssistantConfig = {
     sessionId: 'tasy-assistant:session-id',
     messages: 'tasy-assistant:messages',
     theme: 'tasy-assistant:theme',
+    unit: 'tasy-assistant:unit',
+    sector: 'tasy-assistant:sector',
   },
   theme: {
     primary: '#2563EB',

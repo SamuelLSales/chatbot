@@ -1,10 +1,13 @@
 const MIN_TIMEOUT_MS = 3_000;
 const MAX_MESSAGE_LENGTH = 10_000;
 const MAX_SESSION_ID_LENGTH = 200;
+const MAX_FILTER_LENGTH = 200;
 
 interface ChatRequestPayload {
   sessionId?: unknown;
   message?: unknown;
+  unidade?: unknown;
+  setor?: unknown;
 }
 
 const JSON_HEADERS: Record<string, string> = {
@@ -137,6 +140,39 @@ export default async function handler(request: Request): Promise<Response> {
   const message =
     typeof body.message === 'string' ? body.message.trim() : '';
 
+  if (
+    body.unidade !== undefined &&
+    body.unidade !== null &&
+    typeof body.unidade !== 'string'
+  ) {
+    return jsonResponse(
+      { error: 'O campo unidade deve ser uma string.' },
+      400,
+    );
+  }
+
+  if (
+    body.setor !== undefined &&
+    body.setor !== null &&
+    typeof body.setor !== 'string'
+  ) {
+    return jsonResponse(
+      { error: 'O campo setor deve ser uma string.' },
+      400,
+    );
+  }
+
+  const unidade =
+    typeof body.unidade === 'string' ? body.unidade.trim() : '';
+  const setor = typeof body.setor === 'string' ? body.setor.trim() : '';
+
+  if (unidade.length > MAX_FILTER_LENGTH || setor.length > MAX_FILTER_LENGTH) {
+    return jsonResponse(
+      { error: 'Os filtros de unidade ou setor excedem o tamanho permitido.' },
+      400,
+    );
+  }
+
   if (!sessionId || sessionId.length > MAX_SESSION_ID_LENGTH) {
     return jsonResponse(
       { error: 'Identificador de sessão inválido ou ausente.' },
@@ -186,6 +222,8 @@ export default async function handler(request: Request): Promise<Response> {
       body: JSON.stringify({
         sessionId,
         chatInput: message,
+        unidade,
+        setor,
       }),
       signal: controller?.signal,
     });

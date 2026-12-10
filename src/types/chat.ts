@@ -20,5 +20,10 @@ export interface ChatApiErrorResponse {
   error?: string;
 }
 
+export interface ChatContextFilter {
+  unidade: string;
+  setor: string;
+}
+
 export type ThemeMode = 'light' | 'dark';
 

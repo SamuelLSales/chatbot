@@ -1,5 +1,9 @@
 import { ASSISTANT_CONFIG } from '../config/assistant';
-import type { ChatApiErrorResponse, ChatApiSuccessResponse } from '../types/chat';
+import type {
+  ChatApiErrorResponse,
+  ChatApiSuccessResponse,
+  ChatContextFilter,
+} from '../types/chat';
 
 export class ChatApiError extends Error {
   public readonly status?: number;
@@ -14,6 +18,7 @@ export class ChatApiError extends Error {
 export async function sendChatMessage(
   sessionId: string,
   message: string,
+  context: ChatContextFilter,
   signal?: AbortSignal,
 ): Promise<string> {
   let response: Response;
@@ -25,7 +30,12 @@ export async function sendChatMessage(
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({ sessionId, message }),
+      body: JSON.stringify({
+        sessionId,
+        message,
+        unidade: context.unidade,
+        setor: context.setor,
+      }),
       signal,
     });
   } catch (error) {
