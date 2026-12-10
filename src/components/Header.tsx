@@ -1,4 +1,4 @@
-import { Moon, Plus, Sun } from 'lucide-react';
+import { Building2, Moon, Plus, Sun } from 'lucide-react';
 import { ASSISTANT_CONFIG } from '../config/assistant';
 import type { ThemeMode } from '../types/chat';
 
@@ -8,6 +8,10 @@ interface HeaderProps {
   onNewConversation: () => void;
   hasMessages: boolean;
   isLoading: boolean;
+  unidade: string;
+  setor: string;
+  showContextBadge: boolean;
+  onChangeContext: () => void;
 }
 
 export function Header({
@@ -16,6 +20,10 @@ export function Header({
   onNewConversation,
   hasMessages,
   isLoading,
+  unidade,
+  setor,
+  showContextBadge,
+  onChangeContext,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#f6f8fc]/90 backdrop-blur-md dark:border-[#232836] dark:bg-[#151821]/90">
@@ -50,6 +58,22 @@ export function Header({
         </button>
 
         <div className="flex shrink-0 items-center gap-2">
+          {showContextBadge && unidade && (
+            <button
+              type="button"
+              onClick={onChangeContext}
+              disabled={isLoading}
+              className="hidden max-w-[260px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-50 md:inline-flex dark:border-[#2c3242] dark:bg-[#1c202c] dark:text-slate-200 dark:hover:border-[#93b4f5]/60 dark:hover:bg-[#232837]"
+              title={`${unidade}${setor ? ` · ${setor}` : ' · Todos os setores'} (clique para alterar)`}
+            >
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]" />
+              <span className="truncate">
+                {unidade}
+                {setor ? ` · ${setor}` : ''}
+              </span>
+            </button>
+          )}
+
           {hasMessages && (
             <button
               type="button"

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChatInput } from './components/ChatInput';
-import { ContextFilterBar } from './components/ContextFilterBar';
+import { FhemigoOnboarding } from './components/FhemigoOnboarding';
 import { Header } from './components/Header';
 import { LoadingIndicator } from './components/LoadingIndicator';
 import { MessageBubble } from './components/MessageBubble';
@@ -15,6 +15,10 @@ export function App() {
   const { unidade, setor, availableSectors, setUnidade, setSetor } =
     useContextFilter();
 
+  const [isContextConfirmed, setIsContextConfirmed] = useState<boolean>(() =>
+    Boolean(unidade),
+  );
+
   const contextFilter = useMemo(
     () => ({ unidade, setor }),
     [unidade, setor],
@@ -23,36 +27,32 @@ export function App() {
   const { messages, isLoading, sendMessage, retryMessage, startNewConversation } =
     useChatSession(contextFilter);
 
-  const [showMissingUnitWarning, setShowMissingUnitWarning] = useState(false);
-  const unitSelectRef = useRef<HTMLSelectElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
-  const isUnitSelected = Boolean(unidade);
+  const handleOpenContextPicker = useCallback(() => {
+    setUnidade('');
+    setIsContextConfirmed(false);
+  }, [setUnidade]);
 
-  const handleChangeUnidade = useCallback(
-    (nextUnit: string) => {
-      setUnidade(nextUnit);
-      if (nextUnit) {
-        setShowMissingUnitWarning(false);
-      }
-    },
-    [setUnidade],
-  );
+  const handleBackToUnits = useCallback(() => {
+    setUnidade('');
+    setIsContextConfirmed(false);
+  }, [setUnidade]);
 
-  const handleRequireUnit = useCallback(() => {
-    setShowMissingUnitWarning(true);
-    unitSelectRef.current?.focus();
-  }, []);
+  const handleConfirmContext = useCallback(() => {
+    if (!unidade) return;
+    setIsContextConfirmed(true);
+  }, [unidade]);
 
   const handleRetryMessage = useCallback(
     (messageId: string, prompt: string) => {
-      if (!isUnitSelected) {
-        handleRequireUnit();
+      if (!unidade) {
+        setIsContextConfirmed(false);
         return;
       }
       void retryMessage(messageId, prompt);
     },
-    [isUnitSelected, handleRequireUnit, retryMessage],
+    [unidade, retryMessage],
   );
 
   // Sincroniza título da página e paleta configurável em src/config/assistant.ts
@@ -86,6 +86,7 @@ export function App() {
   }, [messages, isLoading]);
 
   const hasMessages = messages.length > 0;
+  const showOnboarding = !unidade || !isContextConfirmed;
 
   return (
     <div className="flex h-dvh flex-col bg-[#f6f8fc] text-slate-900 transition-colors duration-200 dark:bg-[#151821] dark:text-slate-100">
@@ -95,27 +96,33 @@ export function App() {
         onNewConversation={startNewConversation}
         hasMessages={hasMessages}
         isLoading={isLoading}
-      />
-
-      <ContextFilterBar
         unidade={unidade}
         setor={setor}
-        availableSectors={availableSectors}
-        onChangeUnidade={handleChangeUnidade}
-        onChangeSetor={setSetor}
-        showMissingUnitWarning={showMissingUnitWarning}
-        unitSelectRef={unitSelectRef}
-        disabled={isLoading}
+        showContextBadge={!showOnboarding && hasMessages}
+        onChangeContext={handleOpenContextPicker}
       />
 
       <main className="flex flex-1 flex-col overflow-y-auto">
-        {!hasMessages ? (
+        {showOnboarding ? (
+          <div className="flex flex-1 flex-col px-4 sm:px-6">
+            <FhemigoOnboarding
+              unidade={unidade}
+              setor={setor}
+              availableSectors={availableSectors}
+              onSelectUnidade={setUnidade}
+              onChangeSetor={setSetor}
+              onBackToUnits={handleBackToUnits}
+              onConfirm={handleConfirmContext}
+            />
+          </div>
+        ) : !hasMessages ? (
           <div className="flex flex-1 flex-col px-4 sm:px-6">
             <WelcomeScreen
+              unidade={unidade}
+              setor={setor}
               onSend={sendMessage}
+              onChangeContext={handleOpenContextPicker}
               isLoading={isLoading}
-              isUnitSelected={isUnitSelected}
-              onRequireUnit={handleRequireUnit}
             />
           </div>
         ) : (
@@ -135,12 +142,11 @@ export function App() {
         )}
       </main>
 
-      {hasMessages && (
+      {!showOnboarding && hasMessages && (
         <ChatInput
           onSend={sendMessage}
           isLoading={isLoading}
-          isUnitSelected={isUnitSelected}
-          onRequireUnit={handleRequireUnit}
+          isUnitSelected={Boolean(unidade)}
           variant="docked"
         />
       )}
