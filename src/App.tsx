@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChatInput } from './components/ChatInput';
 import { FhemigoOnboarding } from './components/FhemigoOnboarding';
 import { Header } from './components/Header';
+import { HistoryDrawer } from './components/HistoryDrawer';
 import { LoadingIndicator } from './components/LoadingIndicator';
 import { MessageBubble } from './components/MessageBubble';
 import { WelcomeScreen } from './components/WelcomeScreen';
@@ -9,23 +10,35 @@ import { ASSISTANT_CONFIG } from './config/assistant';
 import { useChatSession } from './hooks/useChatSession';
 import { useContextFilter } from './hooks/useContextFilter';
 import { useTheme } from './hooks/useTheme';
+import type { ConversationRecord } from './types/chat';
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const { unidade, setor, availableSectors, setUnidade, setSetor } =
+  const { unidade, setor, availableSectors, setUnidade, setSetor, setContext } =
     useContextFilter();
 
   const [isContextConfirmed, setIsContextConfirmed] = useState<boolean>(() =>
     Boolean(unidade),
   );
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const contextFilter = useMemo(
     () => ({ unidade, setor }),
     [unidade, setor],
   );
 
-  const { messages, isLoading, sendMessage, retryMessage, startNewConversation } =
-    useChatSession(contextFilter);
+  const {
+    sessionId,
+    conversations,
+    messages,
+    isLoading,
+    sendMessage,
+    retryMessage,
+    startNewConversation,
+    selectConversation,
+    deleteConversation,
+    clearHistory,
+  } = useChatSession(contextFilter);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -43,6 +56,17 @@ export function App() {
     if (!unidade) return;
     setIsContextConfirmed(true);
   }, [unidade]);
+
+  const handleSelectConversation = useCallback(
+    (conv: ConversationRecord) => {
+      if (conv.unidade) {
+        setContext(conv.unidade, conv.setor);
+        setIsContextConfirmed(true);
+      }
+      selectConversation(conv.id);
+    },
+    [setContext, selectConversation],
+  );
 
   const handleRetryMessage = useCallback(
     (messageId: string, prompt: string) => {
@@ -100,6 +124,19 @@ export function App() {
         setor={setor}
         showContextBadge={!showOnboarding && hasMessages}
         onChangeContext={handleOpenContextPicker}
+        historyCount={conversations.length}
+        onOpenHistory={() => setIsHistoryOpen(true)}
+      />
+
+      <HistoryDrawer
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        conversations={conversations}
+        activeSessionId={sessionId}
+        onSelectConversation={handleSelectConversation}
+        onDeleteConversation={deleteConversation}
+        onClearHistory={clearHistory}
+        onNewConversation={startNewConversation}
       />
 
       <main className="flex flex-1 flex-col overflow-y-auto">

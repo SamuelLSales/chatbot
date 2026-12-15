@@ -38,7 +38,7 @@ export interface AssistantConfig {
   apiEndpoint: string;
   storageKeys: {
     sessionId: string;
-    messages: string;
+    conversations: string;
     theme: string;
     unit: string;
     sector: string;
@@ -67,7 +67,7 @@ export const ASSISTANT_CONFIG: AssistantConfig = {
   apiEndpoint: '/api/chat',
   storageKeys: {
     sessionId: 'tasy-assistant:session-id',
-    messages: 'tasy-assistant:messages',
+    conversations: 'tasy-assistant:session-conversations',
     theme: 'tasy-assistant:theme',
     unit: 'tasy-assistant:unit',
     sector: 'tasy-assistant:sector',

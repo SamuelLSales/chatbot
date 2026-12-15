@@ -86,11 +86,24 @@ export function useContextFilter() {
     [unidade, availableSectors],
   );
 
+  const setContext = useCallback((nextUnit: string, nextSector: string) => {
+    const validUnit = isValidTasyUnit(nextUnit) ? nextUnit : '';
+    setUnidadeState(validUnit);
+    if (!validUnit || !nextSector) {
+      setSetorState('');
+      return;
+    }
+    setSetorState(
+      getSectorsForUnit(validUnit).includes(nextSector) ? nextSector : '',
+    );
+  }, []);
+
   return {
     unidade,
     setor,
     availableSectors,
     setUnidade,
     setSetor,
+    setContext,
   };
 }

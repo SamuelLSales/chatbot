@@ -25,5 +25,15 @@ export interface ChatContextFilter {
   setor: string;
 }
 
+export interface ConversationRecord {
+  id: string;
+  title: string;
+  unidade: string;
+  setor: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type ThemeMode = 'light' | 'dark';
 
