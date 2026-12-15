@@ -1,4 +1,4 @@
-import { Building2, Moon, PanelLeft, Plus, Sun } from 'lucide-react';
+import { Building2, Menu, Moon, Plus, Sun } from 'lucide-react';
 import { ASSISTANT_CONFIG } from '../config/assistant';
 import type { ThemeMode } from '../types/chat';
 
@@ -33,17 +33,17 @@ export function Header({
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#f6f8fc]/90 backdrop-blur-md dark:border-[#232836] dark:bg-[#151821]/90">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex h-14 w-full items-center justify-between gap-3 px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           {!isHistoryOpen && (
             <button
               type="button"
               onClick={onToggleHistory}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2c3242] dark:bg-[#1c202c] dark:text-slate-300 dark:hover:border-[#3c445a] dark:hover:bg-[#232837] dark:hover:text-white"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-200/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-[#232837] dark:hover:text-white"
               aria-label="Abrir barra de histórico"
               title="Mostrar histórico"
             >
-              <PanelLeft className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
           )}
 
