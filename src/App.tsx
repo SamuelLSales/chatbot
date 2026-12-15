@@ -20,7 +20,10 @@ export function App() {
   const [isContextConfirmed, setIsContextConfirmed] = useState<boolean>(() =>
     Boolean(unidade),
   );
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  // Aberta por padrão no desktop (>= 768px) e recolhida no mobile
+  const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
 
   const contextFilter = useMemo(
     () => ({ unidade, setor }),
@@ -41,6 +44,12 @@ export function App() {
   } = useChatSession(contextFilter);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
+
+  const handleGoHome = useCallback(() => {
+    startNewConversation();
+    setUnidade('');
+    setIsContextConfirmed(false);
+  }, [startNewConversation, setUnidade]);
 
   const handleOpenContextPicker = useCallback(() => {
     setUnidade('');
@@ -113,21 +122,7 @@ export function App() {
   const showOnboarding = !unidade || !isContextConfirmed;
 
   return (
-    <div className="flex h-dvh flex-col bg-[#f6f8fc] text-slate-900 transition-colors duration-200 dark:bg-[#151821] dark:text-slate-100">
-      <Header
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onNewConversation={startNewConversation}
-        hasMessages={hasMessages}
-        isLoading={isLoading}
-        unidade={unidade}
-        setor={setor}
-        showContextBadge={!showOnboarding && hasMessages}
-        onChangeContext={handleOpenContextPicker}
-        historyCount={conversations.length}
-        onOpenHistory={() => setIsHistoryOpen(true)}
-      />
-
+    <div className="flex h-dvh overflow-hidden bg-[#f6f8fc] text-slate-900 transition-colors duration-200 dark:bg-[#151821] dark:text-slate-100">
       <HistoryDrawer
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}
@@ -139,58 +134,75 @@ export function App() {
         onNewConversation={startNewConversation}
       />
 
-      <main className="flex flex-1 flex-col overflow-y-auto">
-        {showOnboarding ? (
-          <div className="flex flex-1 flex-col px-4 sm:px-6">
-            <FhemigoOnboarding
-              unidade={unidade}
-              setor={setor}
-              availableSectors={availableSectors}
-              onSelectUnidade={setUnidade}
-              onChangeSetor={setSetor}
-              onBackToUnits={handleBackToUnits}
-              onConfirm={handleConfirmContext}
-            />
-          </div>
-        ) : !hasMessages ? (
-          <div className="flex flex-1 flex-col px-4 sm:px-6">
-            <WelcomeScreen
-              unidade={unidade}
-              setor={setor}
-              onSend={sendMessage}
-              onChangeContext={handleOpenContextPicker}
-              isLoading={isLoading}
-            />
-          </div>
-        ) : (
-          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
-            {messages.map((message) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                onRetry={handleRetryMessage}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNewConversation={startNewConversation}
+          onGoHome={handleGoHome}
+          hasMessages={hasMessages}
+          isLoading={isLoading}
+          unidade={unidade}
+          setor={setor}
+          showContextBadge={!showOnboarding && hasMessages}
+          onChangeContext={handleOpenContextPicker}
+          isHistoryOpen={isHistoryOpen}
+          onToggleHistory={() => setIsHistoryOpen((prev) => !prev)}
+        />
+
+        <main className="flex flex-1 flex-col overflow-y-auto">
+          {showOnboarding ? (
+            <div className="flex flex-1 flex-col px-4 sm:px-6">
+              <FhemigoOnboarding
+                unidade={unidade}
+                setor={setor}
+                availableSectors={availableSectors}
+                onSelectUnidade={setUnidade}
+                onChangeSetor={setSetor}
+                onBackToUnits={handleBackToUnits}
+                onConfirm={handleConfirmContext}
+              />
+            </div>
+          ) : !hasMessages ? (
+            <div className="flex flex-1 flex-col px-4 sm:px-6">
+              <WelcomeScreen
+                unidade={unidade}
+                setor={setor}
+                onSend={sendMessage}
+                onChangeContext={handleOpenContextPicker}
                 isLoading={isLoading}
               />
-            ))}
+            </div>
+          ) : (
+            <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+              {messages.map((message) => (
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  onRetry={handleRetryMessage}
+                  isLoading={isLoading}
+                />
+              ))}
 
-            {isLoading && <LoadingIndicator />}
-            <div ref={bottomRef} />
-          </div>
+              {isLoading && <LoadingIndicator />}
+              <div ref={bottomRef} />
+            </div>
+          )}
+        </main>
+
+        {!showOnboarding && hasMessages && (
+          <ChatInput
+            onSend={sendMessage}
+            isLoading={isLoading}
+            isUnitSelected={Boolean(unidade)}
+            variant="docked"
+          />
         )}
-      </main>
 
-      {!showOnboarding && hasMessages && (
-        <ChatInput
-          onSend={sendMessage}
-          isLoading={isLoading}
-          isUnitSelected={Boolean(unidade)}
-          variant="docked"
-        />
-      )}
-
-      <footer className="py-2.5 text-center text-[11px] text-slate-400 dark:text-slate-500">
-        {ASSISTANT_CONFIG.footerText}
-      </footer>
+        <footer className="py-2.5 text-center text-[11px] text-slate-400 dark:text-slate-500">
+          {ASSISTANT_CONFIG.footerText}
+        </footer>
+      </div>
     </div>
   );
 }

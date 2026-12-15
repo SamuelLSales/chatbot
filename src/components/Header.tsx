@@ -1,4 +1,4 @@
-import { Building2, History, Moon, Plus, Sun } from 'lucide-react';
+import { Building2, Moon, PanelLeft, Plus, Sun } from 'lucide-react';
 import { ASSISTANT_CONFIG } from '../config/assistant';
 import type { ThemeMode } from '../types/chat';
 
@@ -6,61 +6,52 @@ interface HeaderProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onNewConversation: () => void;
+  onGoHome: () => void;
   hasMessages: boolean;
   isLoading: boolean;
   unidade: string;
   setor: string;
   showContextBadge: boolean;
   onChangeContext: () => void;
-  historyCount: number;
-  onOpenHistory: () => void;
+  isHistoryOpen: boolean;
+  onToggleHistory: () => void;
 }
 
 export function Header({
   theme,
   onToggleTheme,
   onNewConversation,
+  onGoHome,
   hasMessages,
   isLoading,
   unidade,
   setor,
   showContextBadge,
   onChangeContext,
-  historyCount,
-  onOpenHistory,
+  isHistoryOpen,
+  onToggleHistory,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#f6f8fc]/90 backdrop-blur-md dark:border-[#232836] dark:bg-[#151821]/90">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenHistory}
-            className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2c3242] dark:bg-[#1c202c] dark:text-slate-300 dark:hover:border-[#3c445a] dark:hover:bg-[#232837] dark:hover:text-white"
-            aria-label="Abrir histórico da sessão"
-            title="Histórico da sessão"
-          >
-            <History className="h-4 w-4" />
-            {historyCount > 0 && (
-              <span
-                className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold"
-                style={{
-                  backgroundColor: 'var(--brand-primary)',
-                  color: 'var(--brand-on-primary)',
-                }}
-              >
-                {historyCount}
-              </span>
-            )}
-          </button>
+          {!isHistoryOpen && (
+            <button
+              type="button"
+              onClick={onToggleHistory}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-[#2c3242] dark:bg-[#1c202c] dark:text-slate-300 dark:hover:border-[#3c445a] dark:hover:bg-[#232837] dark:hover:text-white"
+              aria-label="Abrir barra de histórico"
+              title="Mostrar histórico"
+            >
+              <PanelLeft className="h-4 w-4" />
+            </button>
+          )}
 
           <button
             type="button"
-            onClick={hasMessages ? onNewConversation : undefined}
-            className={`flex min-w-0 items-center gap-2.5 text-left ${
-              hasMessages ? 'cursor-pointer' : 'cursor-default'
-            }`}
-            title={hasMessages ? 'Voltar ao início (Nova conversa)' : undefined}
+            onClick={onGoHome}
+            className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
+            title="Voltar ao início"
           >
             <img
               src={ASSISTANT_CONFIG.mascotSrc}
@@ -101,7 +92,7 @@ export function Header({
             </button>
           )}
 
-          {hasMessages && (
+          {hasMessages && !isHistoryOpen && (
             <button
               type="button"
               onClick={onNewConversation}
