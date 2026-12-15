@@ -56,6 +56,14 @@ export function App() {
     setIsContextConfirmed(false);
   }, [setUnidade]);
 
+  const handleSelectUnidade = useCallback(
+    (nextUnit: string) => {
+      setUnidade(nextUnit);
+      setIsContextConfirmed(false);
+    },
+    [setUnidade],
+  );
+
   const handleBackToUnits = useCallback(() => {
     setUnidade('');
     setIsContextConfirmed(false);
@@ -157,7 +165,7 @@ export function App() {
                 unidade={unidade}
                 setor={setor}
                 availableSectors={availableSectors}
-                onSelectUnidade={setUnidade}
+                onSelectUnidade={handleSelectUnidade}
                 onChangeSetor={setSetor}
                 onBackToUnits={handleBackToUnits}
                 onConfirm={handleConfirmContext}
